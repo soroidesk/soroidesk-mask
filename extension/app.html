@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SoroiDesk Mask</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="icons/icon32.png" alt="SoroiDesk Mask" class="brand-icon">
+      <h1>SoroiDesk Mask</h1>
+      <span class="badge badge-offline" data-i18n="badgeOffline">100% ローカル処理 / 外部送信なし</span>
+    </div>
+    <div class="top-actions">
+      <button id="planBadgeBtn" class="plan-pill plan-free" type="button">Free</button>
+      <button id="langToggleBtn" class="btn-ghost" type="button">EN</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="mode-tabs" role="tablist">
+      <button id="tabTextBtn" class="tab-btn active" type="button" role="tab" aria-selected="true" data-i18n="tabText">
+        テキスト / AIプロンプト可逆マスキング
+      </button>
+      <button id="tabCsvBtn" class="tab-btn" type="button" role="tab" aria-selected="false" data-i18n="tabCsv">
+        CSV / TSV 列指定マスキング
+      </button>
+    </nav>
+
+    <!-- ==================== TAB 1: TEXT / AI PROMPT MASKING ==================== -->
+    <section id="textWorkspace" class="workspace">
+      <div class="panel">
+        <div class="panel-header">
+          <h2 data-i18n="textStep1Title">1. 検出ルール &amp; カスタム機密辞書</h2>
+          <div class="btn-group">
+            <label class="field-inline">
+              <span data-i18n="labelMaskMode">マスク形式:</span>
+              <select id="textMaskMode">
+                <option value="token" data-i18n="optModeToken">可逆トークン化 ([EMAIL_1] 等・復元可)</option>
+                <option value="redact" data-i18n="optModeRedact">不可逆伏字 ([REDACTED] / ***)</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="pattern-grid">
+          <label class="chk"><input type="checkbox" id="patEmail" checked> <span data-i18n="patEmail">メールアドレス</span></label>
+          <label class="chk"><input type="checkbox" id="patPhone" checked> <span data-i18n="patPhone">電話番号（日本/国際）</span></label>
+          <label class="chk"><input type="checkbox" id="patPostal" checked> <span data-i18n="patPostal">郵便番号（〒123-4567）</span></label>
+          <label class="chk"><input type="checkbox" id="patIp" checked> <span data-i18n="patIp">IPアドレス (IPv4)</span></label>
+          <label class="chk"><input type="checkbox" id="patCard" checked> <span data-i18n="patCard">クレジットカード番号 (Luhn検証)</span></label>
+          <label class="chk"><input type="checkbox" id="patMyNumber" checked> <span data-i18n="patMyNumber">マイナンバー (12桁・検証付)</span></label>
+          <label class="chk"><input type="checkbox" id="patSecret" checked> <span data-i18n="patSecret">APIキー / Bearerトークン</span></label>
+          <label class="chk"><input type="checkbox" id="patUrl"> <span data-i18n="patUrl">URL (http/https)</span></label>
+        </div>
+
+        <div class="dict-box">
+          <div class="panel-header" style="margin-bottom:6px;">
+            <div>
+              <strong data-i18n="dictTitle">カスタム機密辞書（自社名・取引先名・担当者名など）</strong>
+              <span id="dictCountBadge" class="tag">0</span>
+            </div>
+            <div class="btn-group">
+              <label class="btn btn-xs btn-secondary">
+                <span data-i18n="dictImportBtn">辞書ファイル読込 (Pro)</span>
+                <input type="file" id="dictImportFile" accept=".txt,.csv" hidden>
+              </label>
+              <button id="dictClearBtn" class="btn btn-xs btn-danger-outline" type="button" data-i18n="clearBtn">クリア</button>
+            </div>
+          </div>
+          <textarea id="dictInput" class="dict-area" spellcheck="false" placeholder="1行に1語句を入力（例: 山田太郎）。任意で「語句,ラベル」指定可（例: 株式会社サンプル,COMPANY → [COMPANY_1]）"></textarea>
+          <div id="dictLimitNote" class="muted note-line"></div>
+        </div>
+      </div>
+
+      <div id="textLimitBanner" class="limit-banner hidden">
+        <div id="textLimitText" class="limit-text"></div>
+        <button id="textLimitUpgradeBtn" class="btn btn-sm btn-primary" type="button" data-i18n="upgradeProBtn">Pro を有効化 ($9 買い切り)</button>
+      </div>
+
+      <div class="dual-text-grid">
+        <div id="textInputDrop" class="text-card">
+          <div class="drop-card-head">
+            <span class="side-badge side-orig" data-i18n="labelOriginalText">元テキスト（社外秘データ）</span>
+            <div class="btn-group">
+              <span id="textInputMeta" class="muted small-meta"></span>
+              <label class="btn btn-xs btn-secondary">
+                <span data-i18n="loadFileBtn">ファイル読込</span>
+                <input type="file" id="textInputFile" accept=".txt,.md,.json,.log,.csv,.tsv,.xml,.ini,.sql,.yaml,.yml" hidden>
+              </label>
+              <button id="textClearBtn" class="btn btn-xs btn-danger-outline" type="button" data-i18n="clearBtn">クリア</button>
+            </div>
+          </div>
+          <textarea id="textInputArea" class="code-area" spellcheck="false" placeholder="AIに送る前の文章・メール・ログを貼り付け、またはファイルをドロップ..."></textarea>
+          <div class="card-foot-actions">
+            <button id="textMaskBtn" class="btn btn-primary" type="button" data-i18n="runMaskBtn">マスキングを実行</button>
+          </div>
+        </div>
+
+        <div class="text-card">
+          <div class="drop-card-head">
+            <span class="side-badge side-masked" data-i18n="labelMaskedText">マスク済みテキスト（AI・外部へ安全に貼付）</span>
+            <div class="btn-group">
+              <span class="s-badge s-masked"><span data-i18n="sumMaskedCount">置換</span>: <strong id="sumTextTotal">0</strong></span>
+              <span class="s-badge s-unique"><span data-i18n="sumUniqueCount">種類</span>: <strong id="sumTextUnique">0</strong></span>
+            </div>
+          </div>
+          <textarea id="textMaskedArea" class="code-area" readonly spellcheck="false" placeholder="ここに安全なマスク済みテキストが出力されます..."></textarea>
+          <div class="card-foot-actions">
+            <button id="textCopyMaskedBtn" class="btn btn-secondary" type="button" data-i18n="copyMaskedBtn">マスク済みをコピー</button>
+            <button id="textExportHtmlBtn" class="btn btn-sm btn-primary" type="button" data-i18n="exportAuditHtmlBtn">処理レポートHTML出力 (Pro)</button>
+            <span id="textActionMsg" class="inline-msg"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reversible Restoration Section -->
+      <div id="mappingSection" class="panel">
+        <div class="panel-header">
+          <h2 data-i18n="restoreSectionTitle">2. AI回答の1クリック復元 &amp; ローカル置換対応表</h2>
+          <div class="btn-group">
+            <button id="toggleRevealBtn" class="btn btn-xs btn-secondary" type="button" data-i18n="revealOriginalsBtn">元の値を表示</button>
+            <button id="exportMapBtn" class="btn btn-xs btn-secondary" type="button" data-i18n="exportMapBtn">対応表JSON保存 (Pro)</button>
+            <label class="btn btn-xs btn-secondary">
+              <span data-i18n="importMapBtn">対応表JSON読込 (Pro)</span>
+              <input type="file" id="importMapFile" accept=".json" hidden>
+            </label>
+          </div>
+        </div>
+
+        <div class="restore-grid">
+          <div>
+            <label class="field">
+              <span data-i18n="labelAiResponse">AIからの回答（[EMAIL_1] や [COMPANY_1] を含む文章）を貼り付け</span>
+              <textarea id="restoreInputArea" class="code-area code-area-sm" spellcheck="false" placeholder="ChatGPT / Copilot / Gemini からの回答をここに貼り付け..."></textarea>
+            </label>
+            <div class="card-foot-actions">
+              <button id="restoreRunBtn" class="btn btn-primary btn-sm" type="button" data-i18n="runRestoreBtn">元データへ復元</button>
+            </div>
+          </div>
+          <div>
+            <label class="field">
+              <span data-i18n="labelRestoredText">復元済みテキスト</span>
+              <textarea id="restoreOutputArea" class="code-area code-area-sm" readonly spellcheck="false" placeholder="元の社名・連絡先へ復元された文章がここに表示されます..."></textarea>
+            </label>
+            <div class="card-foot-actions">
+              <button id="restoreCopyBtn" class="btn btn-secondary btn-sm" type="button" data-i18n="copyRestoredBtn">復元結果をコピー</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="mappingEmptyNote" class="muted note-line" style="margin-top:10px;" data-i18n="mappingEmptyNote">
+          ※ マスキングを実行すると、ここにローカル限定の置換対応表が表示されます（ブラウザを閉じるとメモリから自動消去されます）。
+        </div>
+        <div class="table-wrap table-wrap-sm" style="margin-top:8px;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th data-i18n="colToken">トークン</th>
+                <th data-i18n="colCategory">カテゴリ</th>
+                <th data-i18n="colOriginal">元の値（ローカル保持）</th>
+                <th data-i18n="colHits">件数</th>
+              </tr>
+            </thead>
+            <tbody id="mappingTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: CSV / TSV COLUMN MASKING ==================== -->
+    <section id="csvWorkspace" class="workspace hidden">
+      <div id="csvDropZone" class="drop-card">
+        <div class="drop-card-head">
+          <span class="side-badge side-orig" data-i18n="csvDropBadge">CSV / TSV ファイル</span>
+          <button id="csvFileClearBtn" class="btn-link hidden" type="button" data-i18n="clearBtn">クリア</button>
+        </div>
+        <p class="drop-title" data-i18n="csvDropTitle">匿名化したい CSV / TSV をここにドラッグ＆ドロップ</p>
+        <p id="csvFileName" class="file-name muted" data-i18n="noFileSelected">未選択</p>
+        <div class="file-meta">
+          <span id="csvFileEnc" class="tag hidden">-</span>
+          <span id="csvFileRows" class="tag hidden">-</span>
+        </div>
+        <label class="btn btn-secondary btn-sm">
+          <span data-i18n="selectFileBtn">ファイルを選択</span>
+          <input type="file" id="csvFileInput" accept=".csv,.tsv,.txt" hidden>
+        </label>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2 data-i18n="csvSettingsTitle">列ごとのマスキング設定・プリセット</h2>
+        </div>
+
+        <div class="controls-grid">
+          <label class="field">
+            <span data-i18n="labelDelimiter">区切り文字</span>
+            <select id="csvDelimiter">
+              <option value="auto" data-i18n="optDelimAuto">自動判別</option>
+              <option value="," data-i18n="optDelimComma">カンマ (,)</option>
+              <option value="tab" data-i18n="optDelimTab">タブ (TSV)</option>
+              <option value=";" data-i18n="optDelimSemi">セミコロン (;)</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span data-i18n="labelOutEncoding">出力文字コード (Pro出力時)</span>
+            <select id="csvOutEncoding">
+              <option value="utf8bom" data-i18n="optEncUtf8Bom">UTF-8 (BOM付き / Excel推奨)</option>
+              <option value="utf8" data-i18n="optEncUtf8">UTF-8 (BOMなし)</option>
+              <option value="sjis" data-i18n="optEncSjis">Shift-JIS (CP932)</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span data-i18n="labelHashSalt">ハッシュ用ソルト（任意・ローカルのみ）</span>
+            <input type="text" id="csvHashSalt" placeholder="例: project-2026">
+          </label>
+
+          <div class="field checkbox-stack">
+            <label class="chk"><input type="checkbox" id="csvHasHeader" checked> <span data-i18n="optHasHeader">1行目をヘッダーとして扱う</span></label>
+          </div>
+        </div>
+
+        <div id="csvColRulesBox" class="col-rules-box hidden">
+          <div class="table-wrap table-wrap-sm">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th data-i18n="colCsvName">列名</th>
+                  <th data-i18n="colCsvSample">先頭サンプル値</th>
+                  <th data-i18n="colCsvRule">マスク方式</th>
+                </tr>
+              </thead>
+              <tbody id="csvColRulesBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="preset-bar">
+          <div class="preset-left">
+            <select id="presetSelect"></select>
+            <button id="applyPresetBtn" class="btn btn-sm btn-secondary" type="button" data-i18n="applyPresetBtn">適用</button>
+            <button id="deletePresetBtn" class="btn btn-sm btn-danger-outline" type="button" data-i18n="deletePresetBtn">削除</button>
+          </div>
+          <div class="preset-right">
+            <input type="text" id="presetNameInput" class="input-sm" placeholder="プリセット名">
+            <button id="savePresetBtn" class="btn btn-sm btn-secondary" type="button" data-i18n="savePresetBtn">設定を保存</button>
+            <button id="csvRunBtn" class="btn btn-primary" type="button" data-i18n="runCsvMaskBtn">CSVをマスキング</button>
+          </div>
+        </div>
+        <div id="presetMsg" class="inline-msg"></div>
+      </div>
+
+      <div id="csvLimitBanner" class="limit-banner hidden">
+        <div id="csvLimitText" class="limit-text"></div>
+        <button id="csvLimitUpgradeBtn" class="btn btn-sm btn-primary" type="button" data-i18n="upgradeProBtn">Pro を有効化 ($9 買い切り)</button>
+      </div>
+
+      <div id="csvResultSection" class="panel hidden">
+        <div class="result-toolbar">
+          <div class="summary-badges">
+            <span class="s-badge s-unique"><span data-i18n="sumCsvRows">対象データ行</span>: <strong id="sumCsvRows">0</strong></span>
+            <span class="s-badge s-masked"><span data-i18n="sumCsvCells">マスク処理セル</span>: <strong id="sumCsvMaskedCells">0</strong></span>
+          </div>
+          <div class="btn-group">
+            <button id="csvCopyBtn" class="btn btn-sm btn-secondary" type="button" data-i18n="copyCsvBtn">結果をコピー</button>
+            <button id="csvExportBtn" class="btn btn-sm btn-secondary" type="button" data-i18n="exportMaskedCsvBtn">マスク済みCSV出力 (Pro)</button>
+            <button id="csvExportHtmlBtn" class="btn btn-sm btn-primary" type="button" data-i18n="exportAuditHtmlBtn">処理レポートHTML出力 (Pro)</button>
+          </div>
+        </div>
+        <p id="csvPreviewNote" class="muted note-line"></p>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead id="csvPreviewHead"></thead>
+            <tbody id="csvPreviewBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== LICENSE MODAL ==================== -->
+  <div id="licenseModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 data-i18n="modalTitle">SoroiDesk Mask Pro ライセンス</h2>
+        <button id="closeModalBtn" class="btn-icon" type="button" aria-label="Close">&times;</button>
+      </div>
+
+      <div id="modalContextNotice" class="context-notice hidden"></div>
+      <div id="licenseStatusBox" class="license-status-box"></div>
+
+      <div class="pro-benefits">
+        <h3 data-i18n="proBenefitsTitle">Pro プラン ($9.00 買い切り・最大3台・月額課金なし)</h3>
+        <ul>
+          <li data-i18n="proBenefit1">テキスト可逆マスキング＆復元の文字数無制限（無料は3,000文字まで）</li>
+          <li data-i18n="proBenefit2">CSV / TSV 列指定マスキングの行数無制限（無料は100データ行まで）</li>
+          <li data-i18n="proBenefit3">マスク済みCSVエクスポート（UTF-8 BOM / Shift-JIS）＆監査用HTML処理レポート出力</li>
+          <li data-i18n="proBenefit4">カスタム機密辞書の無制限登録＆ファイル一括読込（無料は5語まで）</li>
+          <li data-i18n="proBenefit5">復元用対応表JSONの保存・後日復元＆比較プリセット無制限保存</li>
+        </ul>
+        <a id="buyProLink" class="btn btn-primary btn-block" href="#" target="_blank" rel="noopener noreferrer" data-i18n="buyProBtn">
+          Pro ライセンスを購入 ($9.00 買い切り)
+        </a>
+      </div>
+
+      <div class="license-form">
+        <label class="field">
+          <span data-i18n="labelLicenseKey">購入済みライセンスキーを入力</span>
+          <input type="text" id="licenseKeyInput" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off">
+        </label>
+        <div class="modal-actions">
+          <button id="activateKeyBtn" class="btn btn-primary" type="button" data-i18n="activateBtn">有効化する</button>
+          <button id="revalidateBtn" class="btn btn-secondary hidden" type="button" data-i18n="revalidateBtn">再確認</button>
+          <button id="deactivateBtn" class="btn btn-danger-outline hidden" type="button" data-i18n="deactivateBtn">この端末を解除</button>
+        </div>
+        <div id="licenseMessage" class="license-msg"></div>
+      </div>
+
+      <p class="muted modal-foot" data-i18n="modalPrivacyNote">
+        ※ 入力テキスト・CSV・置換対応表は一切外部送信されません。通信はライセンス認証時（api.polar.sh）のみ発生します。
+      </p>
+    </div>
+  </div>
+
+  <script src="lib/encoding.min.js"></script>
+  <script src="config.js"></script>
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

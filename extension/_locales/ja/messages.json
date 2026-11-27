@@ -1,0 +1,11 @@
+{
+  "extName": {
+    "message": "SoroiDesk Mask - 完全ローカル個人情報マスキング・匿名化"
+  },
+  "extDesc": {
+    "message": "社外秘データやAI貼り付け前の個人情報を100%オフラインで伏せ字・可逆トークン化＆復元。Shift-JIS/UTF-8 CSV列マスクや処理レポート出力に対応。"
+  },
+  "extActionTitle": {
+    "message": "SoroiDesk Mask を開く"
+  }
+}

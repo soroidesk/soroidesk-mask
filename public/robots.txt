@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://soroidesk-mask.pages.dev/sitemap.xml

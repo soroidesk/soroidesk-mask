@@ -1,0 +1,6 @@
+株式会社アーク商事,COMPANY
+山田太郎,PERSON
+佐藤花子,PERSON
+プロジェクトX,PROJECT
+東京都千代田区千代田1-1,ADDRESS
+社内ポータルAlpha,SYSTEM

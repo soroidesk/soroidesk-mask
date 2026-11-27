@@ -1,0 +1,11 @@
+{
+  "extName": {
+    "message": "SoroiDesk Mask - Local PII Masking Tool"
+  },
+  "extDesc": {
+    "message": "100% local PII masking & reversible anonymizer for AI prompts, text, and CSVs. Auto-detects emails, phones, keys. Zero upload."
+  },
+  "extActionTitle": {
+    "message": "Open SoroiDesk Mask"
+  }
+}

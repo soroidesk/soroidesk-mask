@@ -1,0 +1,99 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", sans-serif;
+  color: #1e293b;
+  background: #f8fafc;
+  line-height: 1.7;
+}
+header { background: #0f172a; color: #ffffff; padding: 14px 24px; }
+.nav {
+  max-width: 980px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 18px;
+}
+.brand img { width: 32px; height: 32px; border-radius: 6px; }
+.nav-links { display: flex; gap: 18px; font-size: 14px; flex-wrap: wrap; }
+.nav-links a { color: #cbd5e1; text-decoration: none; }
+.nav-links a:hover { color: #ffffff; }
+main { max-width: 980px; margin: 32px auto 64px; padding: 0 20px; }
+.hero {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 36px 28px;
+  text-align: center;
+  margin-bottom: 24px;
+}
+.pill {
+  display: inline-block;
+  background: #dcfce7;
+  color: #166534;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 12px;
+}
+.hero h1 { margin: 0 0 12px; font-size: 28px; color: #0f172a; }
+.hero p { margin: 0 auto 20px; max-width: 720px; color: #475569; font-size: 15px; }
+.cta-row { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+.btn {
+  display: inline-block;
+  padding: 11px 20px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 14px;
+  text-decoration: none;
+}
+.btn-primary { background: #2563eb; color: #ffffff; }
+.btn-primary:hover { background: #1d4ed8; }
+.btn-outline { background: #ffffff; color: #1e293b; border: 1px solid #cbd5e1; }
+.btn-outline:hover { background: #f1f5f9; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 20px;
+}
+.card h2, .card h3 { margin-top: 0; color: #0f172a; }
+.price-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+.price-table th, .price-table td { border: 1px solid #e2e8f0; padding: 10px 12px; text-align: left; }
+.price-table th { background: #f8fafc; }
+.doc-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 28px;
+}
+.doc-card h1 { margin-top: 0; font-size: 24px; }
+.doc-card h2 { margin-top: 26px; font-size: 17px; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px; }
+.muted { color: #64748b; font-size: 13px; }
+footer {
+  border-top: 1px solid #e2e8f0;
+  padding: 20px;
+  text-align: center;
+  font-size: 13px;
+  color: #64748b;
+}
+footer a { color: #475569; margin: 0 8px; text-decoration: none; }
+footer a:hover { text-decoration: underline; }
